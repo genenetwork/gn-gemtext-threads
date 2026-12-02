@@ -1,0 +1,162 @@
+# Microsoft Defender for Linux
+
+## Install
+Follow instructions at the URI
+=> https://learn.microsoft.com/en-us/defender-endpoint/linux-install-manually
+
+Install dependencies
+
+```
+$ sudo apt update
+$ sudo apt install libplist-utils apt-transport-https
+```
+
+Find debian version then fetch the packages repo list:
+
+```
+$ cat /etc/debian_version
+$ curl -o microsoft.list https://packages.microsoft.com/config/debian/<version>/prod.list
+```
+
+Install the repo configs
+
+```
+$ sudo cp microsoft.list /etc/apt/sources.list.d/microsoft-prod.list
+```
+
+We already have the `gpg` command, so we don't need to do anything about that.
+
+Install the GPG keys for microsoft (for Debian 13):
+
+
+```
+$ curl -sSL https://packages.microsoft.com/keys/microsoft-2025.asc | gpg --dearmor | sudo tee /usr/share/keyrings/microsoft-prod.gpg > /dev/null
+$ sudo chmod o+r /usr/share/keyrings/microsoft-prod.gpg
+```
+
+for Debian 12:
+
+```
+$ curl -sSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor | sudo tee /usr/share/keyrings/microsoft-prod.gpg > /dev/null
+$ sudo chmod o+r /usr/share/keyrings/microsoft-prod.gpg
+```
+
+for Debian 11 and earlier:
+
+```
+$ curl -sSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/microsoft.gpg > /dev/null
+$ sudo chmod o+r /etc/apt/trusted.gpg.d/microsoft.gpg
+```
+
+That will download the key, and dearmor it. It then saves the key to the keyring and makes it readable. Good.
+
+Now install Defender
+```
+$ sudo apt update
+$ sudo apt install mdatp
+```
+
+## Onboarding Agent
+
+Now for the onboarding agent:
+
+```
+$ sudo mkdir -pv /opt/mdatp/
+$ sudo curl --insecure --silent --output /opt/mdatp/MicrosoftDefenderATPOnboardingLinuxServer.py https://mrepo.uthsc.edu/extra/msdefender/MicrosoftDefenderATPOnboardingLinuxServer.py
+$ sudo curl --insecure --silent --output /opt/mdatp/defender_deployment_tool.sh  https://mrepo.uthsc.edu/extra/msdefender/defender_deployment_tool.sh
+```
+
+Make them executable:
+
+```
+$ sudo chmod +x -v /opt/mdatp/{MicrosoftDefenderATPOnboardingLinuxServer.py,defender_deployment_tool.sh}
+```
+
+Good. That worked.
+
+Now actually run the scripts:
+
+```
+$ sudo python /opt/mdatp/MicrosoftDefenderATPOnboardingLinuxServer.py
+$ sudo /opt/mdatp/defender_deployment_tool.sh
+```
+
+Now set up some configs:
+
+```
+$ sudo mdatp config real-time-protection --value enabled
+$ sudo mdatp edr tag set --name GROUP --value UTHSC_Servers
+```
+
+Check the health:
+
+```
+$ mdatp health
+healthy                                     : true
+health_issues                               : []
+licensed                                    : true
+⋮
+```
+
+Looks good now.
+
+## Exclusions
+
+To help mitigate performance problems, certain directories need to be excluded, e.g.
+
+=> Databases data directories e.g. Postgresql, MariaDB, SQLite, Virtuoso-OSE, etc
+=> Caches e.g. xapian search, redis, etc.
+=> … others? …
+
+To view the current list of exclusions, run:
+
+```
+sudo mdatp exclusion list
+```
+
+To add a new directory exclusion, we do:
+
+```
+sudo mdatp exclusion folder add --path <path-to-file-or-directory> --scope global
+```
+
+### Tux01
+
+**TODO**: List exemptions
+
+### Tux02
+
+**TODO**: List exemptions
+
+### Tux03
+
+**TODO**: List exemptions
+
+### Tux04
+
+The excluded paths are as follows:
+
+=> Path to MariaDB data directory
+=> Paths to directories bound under  `/export/data`, `/etc` and `/var` on the production container
+=> Paths to directories bound under `/etc` and `/var` on the gn2-fred container
+=> Paths to directories bound under `/var` on the container serving the public SPARQL endpoint
+
+### Tux05
+
+**TODO**: List exemptions
+
+### Tux06
+
+**TODO**: List exemptions
+
+### Tux07
+
+**TODO**: List exemptions
+
+### Tux08
+
+**TODO**: List exemptions
+
+### Tux09
+
+**TODO**: List exemptions
