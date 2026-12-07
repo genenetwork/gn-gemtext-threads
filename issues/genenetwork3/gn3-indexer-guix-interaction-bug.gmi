@@ -20,6 +20,11 @@ We need to fix this.
 
 As a stop-gap, we'll begin by avoiding the need to restart GN3 in the first place, as follows:
 
-* [ ] Update GN3 to resolve paths, in preparation to use symlinks for configs
+* [x] Update GN3 to resolve paths, in preparation to use symlinks for configs
 * [ ] Update indexer gexp to generate new index, and update symlink to it atomically, rather than stop and start GN3
 * [ ] Provide symlink path as config to container
+* [ ] Update the guix channel used to build the container(s)
+
+## Fixes/Commits
+
+=> https://git.genenetwork.org/genenetwork3/commit/?id=bfc9f2cb7ca3a0543940efa37381e7892411c33a
