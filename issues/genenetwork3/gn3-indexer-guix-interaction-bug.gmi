@@ -1,0 +1,25 @@
+# GN3/Xapian-Indexer/Guix Interaction Problems
+
+## Tags
+
+* type: bug
+* status: open
+* priority: critical
+* assigned: fredm
+* keywords: genenetwork3, gn3, xapian, guix
+
+## Description
+
+Currently (as of 2026-11-07T09:00CST), the xapian indexer script (that runs once every hour of every day) restarts genenetwork3 once it is done rebuilding the index. This mostly works, until it doesn't.
+
+Recently, a known bug in GNU Guix (shown in the links immediately below) has began causing GN3 to fail to restart intermmitently.
+=> https://codeberg.org/guix/guix/issues/1169
+=> https://issues.guix.gnu.org/78356
+
+We need to fix this.
+
+As a stop-gap, we'll begin by avoiding the need to restart GN3 in the first place, as follows:
+
+* [ ] Update GN3 to resolve paths, in preparation to use symlinks for configs
+* [ ] Update indexer gexp to generate new index, and update symlink to it atomically, rather than stop and start GN3
+* [ ] Provide symlink path as config to container
